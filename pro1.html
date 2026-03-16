@@ -1,0 +1,222 @@
+<html>
+<head>
+<title>Student AI Study Platform</title>
+<style>
+body{
+font-family:Arial;
+margin:0;
+background:#f4f6fb;
+transition:0.3s;
+}
+.dark{
+background:#1e1e1e;
+color:white;
+}
+header{
+background:#2c3e50;
+color:white;
+padding:15px;
+text-align:center;
+font-size:24px;
+}
+.menu{
+display:flex;
+justify-content:center;
+background:#34495e;
+padding:10px;
+flex-wrap:wrap;
+}
+.menu button{
+margin:5px;
+padding:10px 15px;
+border:none;
+background:#3498db;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+.menu button:hover{
+background:#2980b9;
+}
+.section{
+display:none;
+padding:20px;
+text-align:center;
+}
+input{
+padding:8px;
+margin:5px;
+}
+button.action{
+background:#27ae60;
+color:white;
+border:none;
+padding:8px 15px;
+border-radius:5px;
+cursor:pointer;
+}
+button.action:hover{
+background:#1e8449;
+}
+ul{
+list-style:none;
+padding:0;
+}
+li{
+padding:6px;
+border-bottom:1px solid #ddd;
+}
+.timer{
+font-size:30px;
+margin:10px;
+}
+</style>
+</head>
+<body>
+<header> All-in-One (AIO)Student AI Study Platform</header>
+<div class="menu">
+<button onclick="showSection('assistant')">AI Assistant</button>
+<button onclick="showSection('notes')">Notes Generator</button>
+<button onclick="showSection('planner')">Study Planner</button>
+<button onclick="showSection('quiz')">Quiz Generator</button>
+<button onclick="showSection('timer')">Study Timer</button>
+<button onclick="showSection('resources')">Resources</button>
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+</div>
+<div id="assistant" class="section">
+<h2>AI Question Assistant</h2>
+<input type="text" id="question" placeholder="Ask your question">
+<button class="action" onclick="askQuestion()">Ask</button>
+<p id="answer"></p>
+</div>
+<div id="notes" class="section">
+<h2>Notes Generator</h2>
+<input type="text" id="topic" placeholder="Enter topic">
+<button class="action" onclick="generateNotes()">Generate</button>
+<p id="notesOutput"></p>
+</div>
+<div id="planner" class="section">
+<h2>Study Planner</h2>
+<input type="text" id="taskInput" placeholder="Enter study task">
+<button class="action" onclick="addTask()">Add Task</button>
+<ul id="taskList"></ul>
+</div>
+<div id="quiz" class="section">
+<h2>Quiz Generator</h2>
+<button class="action" onclick="generateQuiz()">Generate Question</button>
+<p id="quizQuestion"></p>
+</div>
+<div id="timer" class="section">
+<h2>Pomodoro Study Timer</h2>
+<div class="timer" id="time">90:00</div>
+<button class="action" onclick="startTimer()">Start</button>
+<button class="action" onclick="resetTimer()">Reset</button>
+</div>
+<div id="resources" class="section">
+<h2>Learning Resources</h2>
+<ul>
+<li><a href="https://www.w3schools.com" target="_blank">W3Schools</a></li>
+<li><a href="https://www.khanacademy.org" target="_blank">Khan Academy</a></li>
+<li><a href="https://www.geeksforgeeks.org" target="_blank">GeeksforGeeks</a></li>
+<li><a href="https://developer.mozilla.org" target="_blank">MDN Web Docs</a></li>
+<li><a href="https://chatgpt.com" target="_blank">ChatGPT</a></li>
+</ul>
+</div>
+<script>
+function showSection(section){
+let sections=document.querySelectorAll(".section");
+sections.forEach(function(sec){
+sec.style.display="none";
+});
+document.getElementById(section).style.display="block";
+}
+window.onload=function(){
+showSection('assistant');
+loadTasks();
+}
+function askQuestion(){
+let q=document.getElementById("question").value.toLowerCase();
+let answer="I will learn that soon!";
+if(q.includes("html"))
+answer="HTML creates the structure of web pages.";
+else if(q.includes("css"))
+answer="CSS designs and styles web pages.";
+else if(q.includes("javascript"))
+answer="JavaScript makes websites interactive.";
+else if(q.includes("python"))
+answer="Python is popular for AI and data science.";
+document.getElementById("answer").innerText=answer;
+}
+function generateNotes(){
+let topic=document.getElementById("topic").value;
+let notes="Notes about "+topic+":\n";
+notes+="• Definition\n";
+notes+="• Key concepts\n";
+notes+="• Examples\n";
+notes+="• Applications";
+document.getElementById("notesOutput").innerText=notes;
+}
+function addTask(){
+let task=document.getElementById("taskInput").value;
+if(task==="") return;
+let li=document.createElement("li");
+li.innerText=task;
+document.getElementById("taskList").appendChild(li);
+saveTasks();
+document.getElementById("taskInput").value="";
+}
+function saveTasks(){
+let tasks=[];
+document.querySelectorAll("#taskList li").forEach(function(li){
+tasks.push(li.innerText);
+});
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+function loadTasks(){
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+tasks.forEach(function(task){
+let li=document.createElement("li");
+li.innerText=task;
+document.getElementById("taskList").appendChild(li);
+});
+}
+function generateQuiz(){
+let questions=[
+"What does HTML stand for?",
+"What is CSS used for?",
+"What does JavaScript do?",
+"What is a variable?",
+"What is a function in programming?"
+];
+let q=questions[Math.floor(Math.random()*questions.length)];
+document.getElementById("quizQuestion").innerText=q;
+}
+let time=1500;
+let timer;
+function startTimer(){
+timer=setInterval(function(){
+if(time<=0){
+clearInterval(timer);
+alert("Time to take a break!");
+}
+time--;
+updateTimer();
+},1000);
+}
+function resetTimer(){
+time=1500;
+updateTimer();
+clearInterval(timer);
+}
+function updateTimer(){
+let minutes=Math.floor(time/60);
+let seconds=time%60;
+document.getElementById("time").innerText=
+minutes+":"+(seconds<10?"0":"")+seconds;
+}
+function toggleDark(){
+document.body.classList.toggle("dark");
+}
+</script>
+</body>
+</html>
